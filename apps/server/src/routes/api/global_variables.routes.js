@@ -34,6 +34,11 @@ export function createGlobalVariablesRoutes() {
 
   // POST /api/variables - To create a new variable file (Admin only)
   router.post('/', authorizeRole(['admin']), async (req, res) => {
+    // RF06 writes new .js files into the running server. Disabled in production:
+    // new variables must go through the repository, review and a new image.
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(403).json({ error: 'Creating variables at runtime is disabled in production.' });
+    }
     try {
       const { name, desc } = req.body;
       if (!name || !desc) {
@@ -45,6 +50,9 @@ export function createGlobalVariablesRoutes() {
       if (!cleanName || !/^[a-zA-Z0-9_]+$/.test(cleanName)) {
         return res.status(400).json({ error: 'The variable name can only contain letters, numbers, and underscores.' });
       }
+
+      // The description is written into a JS comment: keep it on a single line.
+      const cleanDesc = String(desc).replace(/[\r\n\u2028\u2029]+/g, ' ').trim().slice(0, 200);
 
       // Prevent overwrite
       if (Object.prototype.hasOwnProperty.call(DEFAULT_VARIABLES, cleanName)) {
@@ -60,7 +68,7 @@ export function createGlobalVariablesRoutes() {
       const template = `import BaseVariableResolver from './BaseVariableResolver.js';
 import logger from '../../utils/logger.js';
 
-// NAME: ${desc}
+// NAME: ${cleanDesc}
 
 export default class ${className} extends BaseVariableResolver {
   constructor() {

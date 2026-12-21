@@ -5,7 +5,9 @@ import logger from '../../utils/logger.js';
 class CanvasJwksClient {
   constructor() {
     const baseUrl = process.env.CANVAS_BASE_URL || 'https://canvas.instructure.com';
-    this.jwksUri = `${baseUrl}/api/lti/security/jwks`;
+    // Instructure-hosted Canvas publishes its keys on sso.canvaslms.com, not on the
+    // institution's domain, so CANVAS_JWKS_URL takes precedence when it is set.
+    this.jwksUri = process.env.CANVAS_JWKS_URL || `${baseUrl}/api/lti/security/jwks`;
     const isLocal = this.jwksUri.includes('localhost') || process.env.STARTUP_MODE === '3';
     
     logger.info('[JWKS-CLIENT] JWKS client initialized', { jwksUri: this.jwksUri, isLocal });

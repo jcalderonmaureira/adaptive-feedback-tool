@@ -10,7 +10,7 @@ import { isHttpsEnabled } from '../../security/envGuard.js';
 import logger from '../../utils/logger.js';
 
 import { resolveEnv, resolveFrontendDist, logSecretsSummary } from './envConfig.js';
-import { generateLtiKeys, createServerInstance } from './tlsSetup.js';
+import { resolveLtiPublicJwk, createServerInstance } from './tlsSetup.js';
 import { initializeDataLayer, initializeServiceLayer } from './dependencyInjection.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -58,7 +58,7 @@ export async function startServer(app, PORT) {
   validateSecretsOrThrow(SECRET_REGISTRY);
   logSecretsSummary();
 
-  const ltiPublicJwk = await generateLtiKeys();
+  const ltiPublicJwk = await resolveLtiPublicJwk();
   process.env.LTI_PUBLIC_JWK = JSON.stringify(ltiPublicJwk);
 
   const repos = initializeDataLayer();
