@@ -67,9 +67,13 @@ The preflight preserves `.env` if it already exists. If it does not exist, it us
 | `LTI_CLIENT_SECRET` | main LTI secret for OAuth2 |
 | `CANVAS_CLIENT_SECRET` | alias of `LTI_CLIENT_SECRET` accepted by `CanvasOAuthController` and `CanvasTokenManager` |
 | `LTI_DEPLOYMENT_IDS` | permitted deployments |
-| `LTI_ISSUER`, `LTI_OIDC_URL` | platform and OIDC endpoint |
+| `CANVAS_ISSUER` | platform issuer (the `iss` of Canvas's id_token); defaults to `CANVAS_BASE_URL`. `LTI_ISSUER` is read only by the local development controller |
+| `LTI_OIDC_URL` | LMS origin accepted on the LTI callback (Origin/Referer check); falls back to the origin of `CANVAS_OIDC_URL` |
+| `CANVAS_OIDC_URL` | Canvas OIDC authorization endpoint; defaults to `${CANVAS_BASE_URL}/api/lti/authorize_redirect` |
+| `CANVAS_JWKS_URL` | Canvas platform keys (JWKS) used to verify the id_token; defaults to `${CANVAS_BASE_URL}/api/lti/security/jwks` |
 | `LTI_REDIRECT_URI` | registered callback |
 | `LTI_KEY_ID` | plugin key identifier |
+| `LTI_PUBLIC_JWK` | the tool's public key (JWK JSON) published at `/api/lti/jwks`; when unset, a temporary key is generated at every start (local development only) |
 
 ### Application and services
 

@@ -18,7 +18,8 @@ export default class SubmissionFacade {
   }
 
   async getStudentGrades(courseId, studentId, teacherId) {
-    return this.adapter._fetchWithToken(`/courses/${courseId}/users/${studentId}/enrollments`, teacherId);
+    // Documented endpoint (GET /api/v1/courses/:course_id/enrollments) filtered by user.
+    return this.adapter._fetchWithToken(`/courses/${courseId}/enrollments?user_id=${encodeURIComponent(studentId)}`, teacherId);
   }
 
   async postComment(courseId, assignmentId, studentId, teacherId, comment) {

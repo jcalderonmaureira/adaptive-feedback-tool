@@ -23,6 +23,11 @@ export function registerRoutes(app, services, ltiPublicJwk) {
 
 function registerHealthRoutes(app, services, ltiPublicJwk) {
   app.get('/health', (req, res) => {
+    // Production: plain status for the container health check and monitoring.
+    if (process.env.NODE_ENV === 'production') {
+      return res.json({ status: 'ok' });
+    }
+    // Local development: page shown after accepting the mkcert certificate.
     res.send(`
       <div style="font-family: sans-serif; padding: 40px; text-align: center; color: #333;">
         <h1 style="color: #4CAF50;">✅ Secure Connection Established</h1>

@@ -23,6 +23,29 @@ export async function generateLtiKeys() {
   return ltiPublicJwk;
 }
 
+/**
+ * The tool's public key, published at /api/lti/jwks. Uses the key registered with the
+ * LMS (LTI_PUBLIC_JWK) when it is configured; generates a temporary one otherwise
+ * (local development), which changes at every start.
+ */
+export async function resolveLtiPublicJwk(raw = process.env.LTI_PUBLIC_JWK) {
+  if (!raw || !raw.trim()) return generateLtiKeys();
+  let jwk;
+  try {
+    jwk = JSON.parse(raw);
+  } catch {
+    throw new Error('LTI_PUBLIC_JWK is set but is not valid JSON.');
+  }
+  if (jwk?.kty !== 'RSA' || !jwk.n || !jwk.e || !jwk.kid) {
+    throw new Error('LTI_PUBLIC_JWK must be an RSA public JWK with n, e and kid.');
+  }
+  if ('d' in jwk) {
+    throw new Error('LTI_PUBLIC_JWK contains a private key component; configure the public key only.');
+  }
+  logger.info('[LTI] Using the configured LTI public key.', { kid: jwk.kid });
+  return { alg: 'RS256', use: 'sig', ...jwk };
+}
+
 export async function createServerInstance(app) {
   logger.info(`[HTTPS] Transport scheme configured (STARTUP_MODE: ${process.env.STARTUP_MODE ?? '(undefined)'}).`);
   logger.debug(`[HTTPS] HTTPS env flag : ${process.env.HTTPS ?? '(undefined / auto-detection)'}`);
